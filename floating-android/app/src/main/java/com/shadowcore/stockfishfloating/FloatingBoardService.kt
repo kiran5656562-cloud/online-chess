@@ -50,6 +50,13 @@ class FloatingBoardService : Service() {
                 wm.updateViewLayout(panel, params)
             }
         }
+        @JavascriptInterface fun moveWindow(dx: Int, dy: Int) {
+            android.os.Handler(mainLooper).post {
+                params.x = (params.x - dx).coerceAtLeast(0)
+                params.y = (params.y + dy).coerceAtLeast(0)
+                wm.updateViewLayout(panel, params)
+            }
+        }
         @JavascriptInterface fun close() { stopSelf() }
     }
 
