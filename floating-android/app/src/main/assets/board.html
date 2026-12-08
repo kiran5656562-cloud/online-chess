@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Floating Chess</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101820;color:#f4f7fb;font:14px system-ui}header{height:42px;background:#243647;display:flex;align-items:center;justify-content:space-between;padding:0 10px;touch-action:none}button{border:0;border-radius:7px;padding:8px;background:#365268;color:white;font-weight:600}main{padding:9px}.board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border:2px solid #607080;border-radius:5px;overflow:hidden;touch-action:manipulation}.sq{display:grid;place-items:center;aspect-ratio:1;font-size:clamp(20px,7vw,34px);padding:0;border-radius:0;color:#111}.light{background:#f0d9b5}.dark{background:#b58863}.selected{outline:3px solid #ffd54a;outline-offset:-3px}.row{display:flex;gap:6px;margin:7px 0;flex-wrap:wrap}.row button{flex:1}.status{font-size:12px;color:#b9c9d8;min-height:18px}.moves{font-size:11px;color:#b9c9d8;max-height:44px;overflow:auto}#eval{height:7px;background:#333;border-radius:8px;overflow:hidden;margin:5px 0}#white{height:100%;width:50%;background:#eee}header button{padding:5px 8px}
-</style></head><body>
+*{box-sizing:border-box}body{margin:0;background:#101820;color:#f4f7fb;font:14px system-ui}header{height:42px;cursor:move;background:#243647;display:flex;align-items:center;justify-content:space-between;padding:0 10px;touch-action:none}button{border:0;border-radius:7px;padding:8px;background:#365268;color:white;font-weight:600}main{padding:9px}.board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border:2px solid #607080;border-radius:5px;overflow:hidden;touch-action:manipulation}.sq{display:grid;place-items:center;aspect-ratio:1;font-size:clamp(20px,7vw,34px);padding:0;border-radius:0;color:#111}.light{background:#f0d9b5}.dark{background:#b58863}.selected{outline:3px solid #ffd54a;outline-offset:-3px}.row{display:flex;gap:6px;margin:7px 0;flex-wrap:wrap}.row button{flex:1}.status{font-size:12px;color:#b9c9d8;min-height:18px}.moves{font-size:11px;color:#b9c9d8;max-height:44px;overflow:auto}#eval{height:7px;background:#333;border-radius:8px;overflow:hidden;margin:5px 0}#white{height:100%;width:50%;background:#eee}header button{padding:5px 8px}
+body.collapsed main{display:none}body.collapsed header{height:58px}</style></head><body>
 <header><b>♟ Stockfish</b><span><button onclick="toggleSize()">↕</button> <button onclick="AndroidBoard.close()">×</button></span></header>
 <main><div id="board" class="board"></div><div class="row"><button onclick="undo()">Undo</button><button onclick="flip()">Flip</button><button onclick="reset()">Reset</button></div><div id="eval"><div id="white"></div></div><div class="status" id="status">Loading chess rules and engine…</div><div class="row"><button onclick="bestMove()">Find best move</button><button onclick="copyFen()">Copy FEN</button></div><div class="moves" id="moves"></div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
@@ -18,7 +18,10 @@ function status(s){document.getElementById('status').textContent=s}
 function undo(){game.undo();selected=null;draw();status('Last move undone')}
 function reset(){game.reset();selected=null;draw();status('New game')}
 function flip(){flipped=!flipped;draw()}
-function toggleSize(){AndroidBoard.resize(true);status('Expanded. Use × to close.')}
+function toggleSize(){const collapsed=document.body.classList.toggle('collapsed');AndroidBoard.resize(!collapsed);status(collapsed?'Board collapsed':'Board expanded')}
+let dragX=0,dragY=0;
+document.querySelector('header').addEventListener('pointerdown',e=>{dragX=e.clientX;dragY=e.clientY;e.currentTarget.setPointerCapture(e.pointerId)});
+document.querySelector('header').addEventListener('pointermove',e=>{if(e.buttons){const dx=e.clientX-dragX,dy=e.clientY-dragY;dragX=e.clientX;dragY=e.clientY;AndroidBoard.moveWindow(Math.round(dx*devicePixelRatio),Math.round(dy*devicePixelRatio))}});
 function copyFen(){const t=game.fen();if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>status('FEN copied'));else status(t)}
 init();
 </script></body></html>
